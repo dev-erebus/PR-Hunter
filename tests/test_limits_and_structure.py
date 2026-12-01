@@ -171,14 +171,21 @@ class TestPythonCompatibilityLimits(unittest.TestCase):
             ids = [m["id"] for m in data["detected_models"]]
             self.assertIn("gpt-5.6-terra", ids)
 
-            code_val = (
-                "import sys; sys.modules['tomllib'] = None; "
-                "sys.path.insert(0, {!r}); "
-                "import validate_repo; "
-                "validate_repo.main()"
-            ).format(os.path.join(REPO_ROOT, "scripts"))
-            r2 = _run_py(["-c", code_val], env=env)
-            self.assertEqual(r2.returncode, 0, r2.stderr + r2.stdout)
+            with tempfile.TemporaryDirectory() as tmp_copy_parent:
+                tmp_repo = os.path.join(tmp_copy_parent, "repo")
+                shutil.copytree(
+                    REPO_ROOT,
+                    tmp_repo,
+                    ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "*.pyo"),
+                )
+                code_val = (
+                    "import sys; sys.modules['tomllib'] = None; "
+                    "sys.path.insert(0, {!r}); "
+                    "import validate_repo; "
+                    "validate_repo.main()"
+                ).format(os.path.join(tmp_repo, "scripts"))
+                r2 = _run_py(["-c", code_val], env=env)
+                self.assertEqual(r2.returncode, 0, r2.stderr + r2.stdout)
 
     def test_02_pep604_and_syntax_trap_ast_scan(self):
         pep585_bases = {"list", "dict", "set", "tuple", "frozenset", "type"}

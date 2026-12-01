@@ -1,0 +1,21 @@
+---
+description: PR-Hunter contribution workflow gates and scripts
+globs:
+alwaysApply: false
+---
+
+# PR-Hunter — Cursor Rule
+
+> **Single source of truth → `AGENTS.md`** in the repository root.
+> Read it before starting any PR-Hunter workflow.
+
+## Quick Reference
+
+- **Gates 0A–5** are defined in `AGENTS.md`.
+- **Scripts** live at `<SKILL_DIR>/scripts/*.py` — invoke them relative to `SKILL.md`'s parent directory, never CWD-relative.
+  - `gate0_recon.py` — REST recon (repo rulebooks, issue state, PR overlap)
+  - `pre_pr_audit.py` — Working tree, slop, WIP, whitespace audit
+  - `host_check.py` — CPU/RAM/disk probe → routing decision
+  - `ci_triage.py` — CI failure classification
+- **External logs** are stored at `~/.pr-hunter/logs/<owner>-<repo>-<issue>/`.
+- All scripts support `--json` for machine-readable output.

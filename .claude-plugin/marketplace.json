@@ -1,0 +1,10 @@
+{
+  "name": "pr-hunter",
+  "display_name": "PR-Hunter",
+  "description": "Gated contribution workflow with workforce orchestration, dynamic model routing, cost ledger, adversarial testing, and comprehension checks.",
+  "version": "2.0.0",
+  "author": "Ayushmann Dubey",
+  "license": "MIT",
+  "keywords": ["pull-request", "contribution", "quality", "testing", "code-review", "routing"],
+  "source": "./"
+}

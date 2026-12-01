@@ -1,0 +1,6 @@
+{
+  "name": "pr-hunter",
+  "version": "2.0.0",
+  "description": "Gated contribution workflow with workforce orchestration, dynamic model routing, cost ledger, and comprehension checks",
+  "source": "./"
+}

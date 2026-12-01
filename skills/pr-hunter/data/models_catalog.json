@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-01",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "fallback_pricing": {
+    "T1_FAST": {
+      "input": 0.40,
+      "output": 1.60,
+      "cache_read": 0.08,
+      "cache_write": 0.50
+    },
+    "T2_WORKHORSE": {
+      "input": 2.50,
+      "output": 10.00,
+      "cache_read": 0.50,
+      "cache_write": 3.13
+    },
+    "T3_FRONTIER": {
+      "input": 15.00,
+      "output": 75.00,
+      "cache_read": 1.50,
+      "cache_write": 18.75
+    }
+  },
+  "models": [
+    {
+      "id": "haiku-5.5",
+      "aliases": ["claude-haiku-5.5", "claude-haiku-4-5", "haiku"],
+      "vendor": "anthropic",
+      "tier": "T1_FAST",
+      "power_score": 58,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 0.80,
+        "output": 4.00,
+        "cache_read": 0.08,
+        "cache_write": 1.00
+      }
+    },
+    {
+      "id": "sonnet-5.5",
+      "aliases": ["claude-sonnet-5.5", "claude-sonnet-4-5", "sonnet"],
+      "vendor": "anthropic",
+      "tier": "T2_WORKHORSE",
+      "power_score": 82,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 3.00,
+        "output": 15.00,
+        "cache_read": 0.30,
+        "cache_write": 3.75
+      }
+    },
+    {
+      "id": "opus-5.5",
+      "aliases": ["claude-opus-5.5", "claude-opus-4-6", "opus"],
+      "vendor": "anthropic",
+      "tier": "T3_FRONTIER",
+      "power_score": 96,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 15.00,
+        "output": 75.00,
+        "cache_read": 1.50,
+        "cache_write": 18.75
+      }
+    },
+    {
+      "id": "fable-5.2",
+      "aliases": ["claude-fable-5.2", "fable"],
+      "vendor": "anthropic",
+      "tier": "T3_FRONTIER",
+      "power_score": 98,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 20.00,
+        "output": 80.00,
+        "cache_read": 2.00,
+        "cache_write": 25.00
+      }
+    },
+    {
+      "id": "gemini-flash",
+      "aliases": ["gemini-2.5-flash", "gemini-3-flash", "gemini-flash-lite"],
+      "vendor": "google",
+      "tier": "T1_FAST",
+      "power_score": 60,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 0.15,
+        "output": 0.60,
+        "cache_read": 0.04,
+        "cache_write": 0.20
+      }
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "aliases": ["gemini-hydrogen", "gemini-2.5-pro-lite"],
+      "vendor": "google",
+      "tier": "T2_WORKHORSE",
+      "power_score": 84,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 1.25,
+        "output": 5.00,
+        "cache_read": 0.31,
+        "cache_write": 1.56
+      }
+    },
+    {
+      "id": "gemini-4-argon",
+      "aliases": ["gemini-argon", "gemini-pro", "gemini-2.5-pro", "gemini-3-pro"],
+      "vendor": "google",
+      "tier": "T3_FRONTIER",
+      "power_score": 95,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 2.50,
+        "output": 10.00,
+        "cache_read": 0.63,
+        "cache_write": 3.13
+      }
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "aliases": ["gpt-5-mini", "gpt-4.1-mini", "o4-mini"],
+      "vendor": "openai",
+      "tier": "T1_FAST",
+      "power_score": 62,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 0.40,
+        "output": 1.60,
+        "cache_read": 0.10,
+        "cache_write": 0.50
+      }
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "aliases": ["gpt-5.3-codex", "gpt-5.4", "codex-terra"],
+      "vendor": "openai",
+      "tier": "T2_WORKHORSE",
+      "power_score": 85,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 2.50,
+        "output": 10.00,
+        "cache_read": 0.63,
+        "cache_write": 3.13
+      }
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "aliases": ["o3", "o3-pro", "o4-pro", "gpt-5.4-pro"],
+      "vendor": "openai",
+      "tier": "T3_FRONTIER",
+      "power_score": 97,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 10.00,
+        "output": 40.00,
+        "cache_read": 2.50,
+        "cache_write": 12.50
+      }
+    },
+    {
+      "id": "deepseek-v3",
+      "aliases": ["deepseek-chat", "deepseek-v3-0324"],
+      "vendor": "deepseek",
+      "tier": "T2_WORKHORSE",
+      "power_score": 78,
+      "supports_effort": false,
+      "pricing_per_mtok": {
+        "input": 0.27,
+        "output": 1.10,
+        "cache_read": 0.07,
+        "cache_write": 0.34
+      }
+    },
+    {
+      "id": "deepseek-r1",
+      "aliases": ["deepseek-reasoner"],
+      "vendor": "deepseek",
+      "tier": "T3_FRONTIER",
+      "power_score": 91,
+      "supports_effort": true,
+      "pricing_per_mtok": {
+        "input": 0.55,
+        "output": 2.19,
+        "cache_read": 0.14,
+        "cache_write": 0.69
+      }
+    },
+    {
+      "id": "qwen-coder-7b",
+      "aliases": ["qwen2.5-coder:7b", "qwen3-coder-7b"],
+      "vendor": "qwen",
+      "tier": "T1_FAST",
+      "power_score": 45,
+      "supports_effort": false,
+      "pricing_per_mtok": {
+        "input": 0.08,
+        "output": 0.24,
+        "cache_read": 0.02,
+        "cache_write": 0.10
+      }
+    },
+    {
+      "id": "qwen-coder-32b",
+      "aliases": ["qwen2.5-coder:32b", "qwen3-coder-32b"],
+      "vendor": "qwen",
+      "tier": "T2_WORKHORSE",
+      "power_score": 74,
+      "supports_effort": false,
+      "pricing_per_mtok": {
+        "input": 0.20,
+        "output": 0.60,
+        "cache_read": 0.05,
+        "cache_write": 0.25
+      }
+    },
+    {
+      "id": "llama-3.1-8b",
+      "aliases": ["llama3.1:8b", "llama-8b"],
+      "vendor": "meta-local",
+      "tier": "T1_FAST",
+      "power_score": 42,
+      "supports_effort": false,
+      "pricing_per_mtok": {
+        "input": 0.05,
+        "output": 0.15,
+        "cache_read": 0.01,
+        "cache_write": 0.06
+      }
+    },
+    {
+      "id": "llama-3.3-70b",
+      "aliases": ["llama3.3:70b", "llama-70b"],
+      "vendor": "meta-local",
+      "tier": "T2_WORKHORSE",
+      "power_score": 72,
+      "supports_effort": false,
+      "pricing_per_mtok": {
+        "input": 0.25,
+        "output": 0.75,
+        "cache_read": 0.06,
+        "cache_write": 0.31
+      }
+    }
+  ]
+}

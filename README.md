@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/banner.jpg" alt="PR-Hunter — Zero-Slop Agentic PR Solution" width="100%" />
+<a href="#quickstart"><img src=".github/banner.jpg" alt="PR-Hunter — Zero-Slop Agentic PR Solution" width="100%" /></a>
 
 <h1 id="pr-hunter">PR-Hunter</h1>
 
@@ -8,16 +8,16 @@
 
 <p>
   <a href="https://github.com/dev-erebus/PR-Hunter/actions/workflows/ci.yml"><img src="https://github.com/dev-erebus/PR-Hunter/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/Python-3.8%2B%20%7C%203.10--3.13%20CI-10B981?style=flat-square&labelColor=0D1117" alt="Python 3.8+ | 3.10-3.13 CI" />
-  <img src="https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-059669?style=flat-square&labelColor=0D1117" alt="Zero Dependencies (stdlib only)" />
-  <img src="https://img.shields.io/badge/License-MIT-047857?style=flat-square&labelColor=0D1117" alt="MIT License" />
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Python-3.8%2B%20%7C%203.10--3.13%20CI-10B981?style=flat-square&labelColor=0D1117" alt="Python 3.8+ | 3.10-3.13 CI" /></a>
+  <a href="skills/pr-hunter/scripts/"><img src="https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-059669?style=flat-square&labelColor=0D1117" alt="Zero Dependencies (stdlib only)" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-047857?style=flat-square&labelColor=0D1117" alt="MIT License" /></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Validation-212%2B%20Checks-10B981?style=flat-square&labelColor=0D1117" alt="Validation 212+ Checks" />
-  <img src="https://img.shields.io/badge/Test%20Suite-111%2F111%20Passing-10B981?style=flat-square&labelColor=0D1117" alt="Test Suite 111/111 Passing" />
-  <img src="https://img.shields.io/badge/Harnesses-Claude%20%C2%B7%20Gemini%20%C2%B7%20Codex%20%C2%B7%20Copilot%20%C2%B7%20Cursor-059669?style=flat-square&labelColor=0D1117" alt="Harnesses" />
-  <img src="https://img.shields.io/badge/Token%20Savings-60--90%25%20Routed-10B981?style=flat-square&labelColor=0D1117" alt="Token Savings 60-90% Routed" />
+  <a href="scripts/validate_repo.py"><img src="https://img.shields.io/badge/Validation-216%20Checks-10B981?style=flat-square&labelColor=0D1117" alt="Validation 216 Checks" /></a>
+  <a href="tests/"><img src="https://img.shields.io/badge/Test%20Suite-111%2F111%20Passing-10B981?style=flat-square&labelColor=0D1117" alt="Test Suite 111/111 Passing" /></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Harnesses-Claude%20%C2%B7%20Gemini%20%C2%B7%20Codex%20%C2%B7%20Copilot%20%C2%B7%20Cursor-059669?style=flat-square&labelColor=0D1117" alt="Harnesses" /></a>
+  <a href="#live-cost--routing-ledger"><img src="https://img.shields.io/badge/Token%20Savings-60--90%25%20Routed-10B981?style=flat-square&labelColor=0D1117" alt="Token Savings 60-90% Routed" /></a>
 </p>
 
 <p>

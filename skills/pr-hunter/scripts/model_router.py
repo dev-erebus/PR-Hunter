@@ -15,6 +15,7 @@ Exit codes:
   2 = Fatal CLI / endpoint / catalog error
 """
 import argparse
+import copy
 import json
 import os
 import re
@@ -46,19 +47,183 @@ T2_RE = re.compile(r"(?:^|[-_.:/])(sonnet|hydrogen|terra|coder|medium|32b|70b)(?
 SAFE_MODEL_KEYS = ("model", "defaultModel", "selectedModel", "preferredModel")
 
 
+BUILTIN_FALLBACK_CATALOG = {
+    "schema_version": "1.0",
+    "updated": "2026-12-01",
+    "currency": "USD",
+    "unit": "per_1m_tokens",
+    "fallback_pricing": {
+        "T1_FAST": {"input": 0.40, "output": 1.60, "cache_read": 0.08, "cache_write": 0.50},
+        "T2_WORKHORSE": {"input": 2.50, "output": 10.00, "cache_read": 0.50, "cache_write": 3.13},
+        "T3_FRONTIER": {"input": 15.00, "output": 75.00, "cache_read": 1.50, "cache_write": 18.75},
+    },
+    "models": [
+        {
+            "id": "haiku-5.5",
+            "aliases": ["claude-haiku-5.5", "claude-haiku-4-5", "haiku"],
+            "vendor": "anthropic",
+            "tier": "T1_FAST",
+            "power_score": 58,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 0.80, "output": 4.00, "cache_read": 0.08, "cache_write": 1.00},
+        },
+        {
+            "id": "sonnet-5.5",
+            "aliases": ["claude-sonnet-5.5", "claude-sonnet-4-5", "sonnet"],
+            "vendor": "anthropic",
+            "tier": "T2_WORKHORSE",
+            "power_score": 82,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 3.00, "output": 15.00, "cache_read": 0.30, "cache_write": 3.75},
+        },
+        {
+            "id": "opus-5.5",
+            "aliases": ["claude-opus-5.5", "claude-opus-4-6", "opus"],
+            "vendor": "anthropic",
+            "tier": "T3_FRONTIER",
+            "power_score": 96,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 15.00, "output": 75.00, "cache_read": 1.50, "cache_write": 18.75},
+        },
+        {
+            "id": "fable-5.2",
+            "aliases": ["claude-fable-5.2", "fable"],
+            "vendor": "anthropic",
+            "tier": "T3_FRONTIER",
+            "power_score": 98,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 20.00, "output": 80.00, "cache_read": 2.00, "cache_write": 25.00},
+        },
+        {
+            "id": "gemini-flash",
+            "aliases": ["gemini-2.5-flash", "gemini-3-flash", "gemini-flash-lite"],
+            "vendor": "google",
+            "tier": "T1_FAST",
+            "power_score": 60,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 0.15, "output": 0.60, "cache_read": 0.04, "cache_write": 0.20},
+        },
+        {
+            "id": "gemini-4-hydrogen",
+            "aliases": ["gemini-hydrogen", "gemini-2.5-pro-lite"],
+            "vendor": "google",
+            "tier": "T2_WORKHORSE",
+            "power_score": 84,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 1.25, "output": 5.00, "cache_read": 0.31, "cache_write": 1.56},
+        },
+        {
+            "id": "gemini-4-argon",
+            "aliases": ["gemini-argon", "gemini-pro", "gemini-2.5-pro", "gemini-3-pro"],
+            "vendor": "google",
+            "tier": "T3_FRONTIER",
+            "power_score": 95,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 2.50, "output": 10.00, "cache_read": 0.63, "cache_write": 3.13},
+        },
+        {
+            "id": "gpt-5.6-luna",
+            "aliases": ["gpt-5-mini", "gpt-4.1-mini", "o4-mini"],
+            "vendor": "openai",
+            "tier": "T1_FAST",
+            "power_score": 62,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 0.40, "output": 1.60, "cache_read": 0.10, "cache_write": 0.50},
+        },
+        {
+            "id": "gpt-5.6-terra",
+            "aliases": ["gpt-5.3-codex", "gpt-5.4", "codex-terra"],
+            "vendor": "openai",
+            "tier": "T2_WORKHORSE",
+            "power_score": 85,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 2.50, "output": 10.00, "cache_read": 0.63, "cache_write": 3.13},
+        },
+        {
+            "id": "gpt-5.6-sol",
+            "aliases": ["o3", "o3-pro", "o4-pro", "gpt-5.4-pro"],
+            "vendor": "openai",
+            "tier": "T3_FRONTIER",
+            "power_score": 97,
+            "supports_effort": True,
+            "pricing_per_mtok": {"input": 10.00, "output": 40.00, "cache_read": 2.50, "cache_write": 12.50},
+        },
+    ],
+}
+
+
 class RouterFatalError(Exception):
     """Raised on invalid CLI arguments, endpoints, or catalog errors (exit code 2)."""
 
 
-def load_catalog(catalog_path=CATALOG_PATH):
-    """Load models_catalog.json."""
+def _is_pos_num(val):
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and val > 0
+
+
+def _validate_catalog_schema(data):
+    """Validate models_catalog.json structure strictly; raise RouterFatalError on corruption."""
+    if not isinstance(data, dict) or data.get("schema_version") != "1.0":
+        raise RouterFatalError("Invalid models_catalog.json structure: schema_version '1.0' required")
+    models = data.get("models")
+    if not isinstance(models, list) or not models:
+        raise RouterFatalError("Invalid models_catalog.json structure: non-empty models list required")
+    fb = data.get("fallback_pricing")
+    if not isinstance(fb, dict):
+        raise RouterFatalError("Invalid models_catalog.json structure: fallback_pricing dict required")
+    for tier_name in TIER_ORDER:
+        tp = fb.get(tier_name)
+        if not isinstance(tp, dict) or not all(
+            _is_pos_num(tp.get(k)) for k in ("input", "output", "cache_read", "cache_write")
+        ):
+            raise RouterFatalError("Invalid models_catalog.json fallback_pricing for {}".format(tier_name))
+
+    tiers_seen = set()
+    for entry in models:
+        if not isinstance(entry, dict) or not entry.get("id") or entry.get("tier") not in TIER_ORDER:
+            raise RouterFatalError("Invalid models_catalog.json model entry")
+        tiers_seen.add(entry["tier"])
+        pm = entry.get("pricing_per_mtok")
+        if pm is not None:
+            if not isinstance(pm, dict) or not all(
+                _is_pos_num(pm.get(k)) for k in ("input", "output", "cache_read", "cache_write")
+            ):
+                raise RouterFatalError("Invalid pricing_per_mtok for model {}".format(entry.get("id")))
+    if not set(TIER_ORDER.keys()).issubset(tiers_seen):
+        raise RouterFatalError("Invalid models_catalog.json structure: all 3 tiers required")
+
+
+def load_catalog_with_meta(catalog_path=None, explicit=False):
+    """Load catalog enforcing fail-closed behavior on explicit paths and corrupt files.
+
+    Contract:
+      1. Explicit custom path missing/corrupt -> RouterFatalError (exit 2).
+      2. Default CATALOG_PATH exists and corrupt/invalid -> RouterFatalError (exit 2).
+      3. Default CATALOG_PATH missing -> BUILTIN_FALLBACK_CATALOG ('builtin_fallback').
+    """
+    target = CATALOG_PATH if catalog_path is None else catalog_path
     try:
-        with open(catalog_path, encoding="utf-8") as f:
+        same_as_default = os.path.abspath(target) == os.path.abspath(CATALOG_PATH)
+    except (TypeError, ValueError, OSError):
+        same_as_default = False
+    is_explicit = bool(explicit) or (catalog_path is not None and not same_as_default)
+
+    if not os.path.exists(target):
+        if is_explicit:
+            raise RouterFatalError("Explicit catalog file not found: {}".format(target))
+        return copy.deepcopy(BUILTIN_FALLBACK_CATALOG), "builtin_fallback"
+
+    try:
+        with open(target, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         raise RouterFatalError("Failed loading models_catalog.json: {}".format(exc))
-    if not isinstance(data, dict) or not isinstance(data.get("models"), list):
-        raise RouterFatalError("Invalid models_catalog.json structure")
+    _validate_catalog_schema(data)
+    return data, "file"
+
+
+def load_catalog(catalog_path=None, explicit=False):
+    """Load models_catalog.json (or built-in fallback if default path is absent)."""
+    data, _source = load_catalog_with_meta(catalog_path=catalog_path, explicit=explicit)
     return data
 
 
@@ -238,13 +403,21 @@ def route_models(
     dry_run=False,
     home_dir=None,
     catalog=None,
+    catalog_path=None,
+    explicit_catalog=False,
+    catalog_source=None,
 ):
     """Resolve workforce routing across scout, builder, adversary, and gatekeeper."""
     if profile not in ("frugal", "balanced", "max-quality"):
         raise RouterFatalError("Invalid --profile '{}'".format(profile))
 
     if catalog is None:
-        catalog = load_catalog()
+        catalog, resolved_source = load_catalog_with_meta(
+            catalog_path=catalog_path,
+            explicit=explicit_catalog,
+        )
+    else:
+        resolved_source = catalog_source or "provided"
 
     detected_clis = detect_host_clis()
     mode = "host_delegation"
@@ -357,6 +530,7 @@ def route_models(
         "mode": mode,
         "dry_run": dry_run,
         "profile": profile,
+        "catalog_source": resolved_source,
         "detected_clis": detected_clis,
         "detected_models": classified,
         "tiers_available": tiers_present,
@@ -376,6 +550,7 @@ def main():
     )
     parser.add_argument("--models", default=None, help="Comma-separated model IDs override")
     parser.add_argument("--endpoint", default=None, help="Opt-in http/https /v1/models endpoint")
+    parser.add_argument("--catalog", default=None, help="Explicit path to models_catalog.json")
     parser.add_argument("--dry-run", action="store_true", help="Report planned routing without execution")
     parser.add_argument("--json", action="store_true", help="JSON output")
     args = parser.parse_args()
@@ -390,6 +565,8 @@ def main():
             profile=args.profile,
             endpoint=args.endpoint,
             dry_run=args.dry_run,
+            catalog_path=args.catalog,
+            explicit_catalog=(args.catalog is not None),
         )
     except RouterFatalError as exc:
         if args.json:

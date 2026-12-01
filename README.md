@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="#quickstart"><img src=".github/banner.jpg" alt="PR-Hunter — Zero-Slop Agentic PR Solution" width="100%" /></a>
+<a href="#no-cli--app-users-drag--drop"><img src=".github/banner.jpg" alt="PR-Hunter — Zero-Slop Agentic PR Solution" width="100%" /></a>
 
 <h1 id="pr-hunter">PR-Hunter</h1>
 
@@ -21,6 +21,7 @@
 </p>
 
 <p>
+  <a href="#no-cli--app-users-drag--drop">No-CLI Apps</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#installation">Install</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -69,6 +70,27 @@ flowchart LR
 
 ---
 
+## No-CLI / App Users (Drag & Drop)
+
+**[Download pr-hunter-skill.zip (Ready to Upload)](https://github.com/dev-erebus/PR-Hunter/releases/latest/download/pr-hunter-skill.zip)**
+
+- **19-File Zip Manifest:** `SKILL.md` + `AGENTS.md` at archive root, 7 `references/*.md` gate/quiz guides, 9 `scripts/*.py` tools, and `data/models_catalog.json` — zero internal tests or CI clutter.
+
+| AI App / GUI | Upload / Setup Flow |
+|---|---|
+| **Gemini Web (Skills)** | Unzip `pr-hunter-skill.zip` -> **Skills -> Upload skill** -> select the extracted folder (`SKILL.md` is at level 1) |
+| **Claude.ai & Claude Desktop (Skills / Projects)** | **Settings -> Capabilities -> Skills** -> upload `pr-hunter-skill.zip` directly (or drop `AGENTS.md` + `references/*.md` into a Claude Project) |
+| **ChatGPT (Projects & Custom GPTs)** | Unzip -> upload `AGENTS.md`, `SKILL.md`, `references/*.md` (and `scripts/*.py` when Code Interpreter is enabled) into Project Files or GPT Knowledge |
+| **Antigravity / Cursor / Windsurf / VS Code (GUI)** | Unzip -> load folder in Skills/Rules panel (or drop `AGENTS.md` into project root) |
+| **Perplexity Spaces / NotebookLM / Open WebUI / Other AI Apps** | Unzip -> attach `AGENTS.md` + `references/*.md` as knowledge files |
+
+> **Used GitHub's Code -> Download ZIP instead?** Unzip the archive and upload ONLY the `skills/pr-hunter/` subfolder (not the repository root).
+
+- **Starter Prompt:** `Use PR-Hunter to help me fix issue #<number> in <owner>/<repo>. Start at Gate 0, guide me step by step, and lock the final PR behind the 5-question Gate 5 check.`
+- **App Mode vs. Local Agent Mode:** Web apps enforce the 6-gate workflow, anti-slop review, and Gate 5 comprehension lock immediately in chat; CLI and local coding agents also run `git`/`gh` commands automatically.
+
+---
+
 ## Quickstart
 
 Run these four `$SKILL_DIR/scripts/` commands in under 30 seconds before touching target repository code:
@@ -102,6 +124,7 @@ Run these four `$SKILL_DIR/scripts/` commands in under 30 seconds before touchin
 
 | Harness / Target | Adapter & Native Agents | Primary Install Path |
 |---|---|---|
+| **No-CLI Apps (Gemini Web, Claude.ai/Desktop, ChatGPT, Perplexity, NotebookLM, GUI IDEs)** | `pr-hunter-skill.zip` (`SKILL.md` + `AGENTS.md`) | [Download `pr-hunter-skill.zip`](https://github.com/dev-erebus/PR-Hunter/releases/latest/download/pr-hunter-skill.zip) · [Drag & Drop Guide](#no-cli--app-users-drag--drop) |
 | **Universal (Skills CLI · Primary)** | `skills/pr-hunter/SKILL.md` | **`npx skills add dev-erebus/PR-Hunter`** *(Windows / macOS / Linux 1-command install)* |
 | **Gemini CLI / Antigravity** | `GEMINI.md` + `.gemini/agents/*.md` | `gemini skills install https://github.com/dev-erebus/PR-Hunter.git --path skills/pr-hunter` |
 | **Claude Code** | `CLAUDE.md` + `.claude/agents/*.md` + `.claude-plugin/` | `/plugin marketplace add dev-erebus/PR-Hunter` |

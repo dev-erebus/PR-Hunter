@@ -76,7 +76,7 @@ def _check_log_root_writable(log_root):
                 pass
 
 
-def run_doctor(log_root=None):
+def run_doctor(log_root=None, catalog_path=None, explicit_catalog=False):
     """Run all PR-Hunter environment checks and return structured status dict."""
     target_log_root = log_root or os.path.join(os.path.expanduser("~"), ".pr-hunter", "logs")
 
@@ -93,21 +93,21 @@ def run_doctor(log_root=None):
     else:
         gh_status = "missing"
 
+    # Let RouterFatalError propagate on explicit missing path or corrupt existing catalog (exit 2)
+    cat, catalog_source = model_router.load_catalog_with_meta(
+        catalog_path=catalog_path,
+        explicit=explicit_catalog,
+    )
+    catalog_count = len(cat.get("models", []))
     catalog_ok = True
-    catalog_count = 0
-    catalog_err = ""
-    try:
-        cat = model_router.load_catalog()
-        catalog_count = len(cat.get("models", []))
-        tiers = {m.get("tier") for m in cat.get("models", [])}
-        if not {"T1_FAST", "T2_WORKHORSE", "T3_FRONTIER"}.issubset(tiers):
-            catalog_ok = False
-            catalog_err = "missing one or more model tiers"
-    except Exception as exc:
-        catalog_ok = False
-        catalog_err = str(exc)
+    if catalog_source == "file":
+        catalog_status = "PASS"
+        catalog_detail = "valid"
+    else:
+        catalog_status = "WARN"
+        catalog_detail = "default models_catalog.json missing; using builtin_fallback"
 
-    router_plan = model_router.route_models(dry_run=True)
+    router_plan = model_router.route_models(dry_run=True, catalog=cat, catalog_source=catalog_source)
     host_std = host_check.probe(workload="standard")
     host_san = host_check.probe(workload="sanitizer")
     log_writable, log_detail = _check_log_root_writable(target_log_root)
@@ -117,9 +117,10 @@ def run_doctor(log_root=None):
         "git": {"status": "PASS" if git_ok else "FAIL", "detail": git_out if git_ok else git_err},
         "gh": {"status": "PASS" if gh_status == "authenticated" else "WARN", "auth_status": gh_status},
         "models_catalog": {
-            "status": "PASS" if catalog_ok else "FAIL",
+            "status": catalog_status,
+            "source": catalog_source,
             "models_count": catalog_count,
-            "detail": catalog_err or "valid",
+            "detail": catalog_detail,
         },
         "log_root": {
             "status": "PASS" if log_writable else "FAIL",
@@ -133,6 +134,7 @@ def run_doctor(log_root=None):
 
     return {
         "verdict": verdict,
+        "catalog_source": catalog_source,
         "checks": checks,
         "detected_clis": router_plan["detected_clis"],
         "model_router": router_plan,
@@ -146,11 +148,16 @@ def run_doctor(log_root=None):
 def main():
     parser = argparse.ArgumentParser(description="PR-Hunter environment health check")
     parser.add_argument("--log-root", default=None, help="Override external log directory")
+    parser.add_argument("--catalog", default=None, help="Explicit path to models_catalog.json")
     parser.add_argument("--json", action="store_true", help="JSON output")
     args = parser.parse_args()
 
     try:
-        result = run_doctor(log_root=args.log_root)
+        result = run_doctor(
+            log_root=args.log_root,
+            catalog_path=args.catalog,
+            explicit_catalog=(args.catalog is not None),
+        )
     except Exception as exc:
         if args.json:
             print(json.dumps({"verdict": "ERROR", "error": str(exc)}, indent=2))

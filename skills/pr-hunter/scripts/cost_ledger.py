@@ -30,20 +30,19 @@ if SCRIPTS_DIR not in sys.path:
 
 import model_router
 
-DEFAULT_CATALOG = os.path.join(
-    os.path.dirname(SCRIPTS_DIR),
-    "data",
-    "models_catalog.json",
-)
+DEFAULT_CATALOG = model_router.CATALOG_PATH
 
 
 class LedgerFatalError(Exception):
     """Raised on missing trace, corrupt JSON, or invalid args (exit code 2)."""
 
 
-def _load_pricing_context(catalog_path=DEFAULT_CATALOG):
+def _load_pricing_context(catalog_path=DEFAULT_CATALOG, explicit_catalog=False):
     try:
-        catalog = model_router.load_catalog(catalog_path)
+        catalog, catalog_source = model_router.load_catalog_with_meta(
+            catalog_path=catalog_path,
+            explicit=explicit_catalog,
+        )
     except model_router.RouterFatalError as exc:
         raise LedgerFatalError(str(exc))
     by_id = {}
@@ -51,7 +50,7 @@ def _load_pricing_context(catalog_path=DEFAULT_CATALOG):
         by_id[entry["id"].lower()] = entry
         for alias in entry.get("aliases", []):
             by_id[alias.lower()] = entry
-    return catalog, by_id
+    return catalog, by_id, catalog_source
 
 
 def resolve_model_pricing(model_id, catalog, by_id):
@@ -275,9 +274,13 @@ def compute_ledger(
     budget_usd=None,
     baseline_models=("opus-5.5", "fable-5.2"),
     catalog_path=DEFAULT_CATALOG,
+    explicit_catalog=False,
 ):
     """Aggregate usage events into honest routed cost vs unrouted frontier baselines."""
-    catalog, by_id = _load_pricing_context(catalog_path)
+    catalog, by_id, catalog_source = _load_pricing_context(
+        catalog_path=catalog_path,
+        explicit_catalog=explicit_catalog,
+    )
 
     tier_tokens = {"T1_FAST": 0, "T2_WORKHORSE": 0, "T3_FRONTIER": 0}
     tier_top_model = {"T1_FAST": {}, "T2_WORKHORSE": {}, "T3_FRONTIER": {}}
@@ -376,6 +379,7 @@ def compute_ledger(
 
     return {
         "provenance": provenance,
+        "catalog_source": catalog_source,
         "repo_label": repo_label,
         "events_count": len(events),
         "retries": retries,
@@ -422,6 +426,7 @@ def main():
     parser.add_argument("--budget-usd", type=float, default=None, help="Optional USD budget guardrail")
     parser.add_argument("--strict-budget", action="store_true", help="Exit 1 when budget is exceeded")
     parser.add_argument("--repo-label", default="owner/repo", help="Repo label for receipt header")
+    parser.add_argument("--catalog", default=None, help="Explicit path to models_catalog.json")
     parser.add_argument("--append-log", default=None, help="Optional COMMAND_LOG.md path to append receipt")
     parser.add_argument("--json", action="store_true", help="JSON output")
     args = parser.parse_args()
@@ -476,6 +481,8 @@ def main():
             provenance=provenance,
             repo_label=args.repo_label,
             budget_usd=args.budget_usd,
+            catalog_path=args.catalog if args.catalog is not None else DEFAULT_CATALOG,
+            explicit_catalog=(args.catalog is not None),
         )
 
         if args.append_log:

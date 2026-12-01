@@ -73,6 +73,9 @@ flowchart LR
 
 Run these four `$SKILL_DIR/scripts/` commands in under 30 seconds before touching target repository code:
 
+> **Set `SKILL_DIR`:** **macOS/Linux/WSL:** `export SKILL_DIR="$HOME/.agents/skills/pr-hunter"` · **Windows PowerShell:** `$SKILL_DIR = "$HOME\.agents\skills\pr-hunter"`<br />
+> **Windows Python:** Use `python` or `py -3` if `python3` points to the Microsoft Store stub.
+
 1. **Verify host tools, CLIs, catalog, and writable log root:**
    ```bash
    python3 -B $SKILL_DIR/scripts/doctor.py --json
@@ -95,15 +98,17 @@ Run these four `$SKILL_DIR/scripts/` commands in under 30 seconds before touchin
 
 ## Installation
 
+> **Primary 1-Command Install (Windows / macOS / Linux):** `npx skills add dev-erebus/PR-Hunter`
+
 | Harness / Target | Adapter & Native Agents | Primary Install Path |
 |---|---|---|
-| **Universal (Skills CLI)** | `skills/pr-hunter/SKILL.md` | `npx skills add dev-erebus/PR-Hunter` |
+| **Universal (Skills CLI · Primary)** | `skills/pr-hunter/SKILL.md` | **`npx skills add dev-erebus/PR-Hunter`** *(Windows / macOS / Linux 1-command install)* |
 | **Gemini CLI / Antigravity** | `GEMINI.md` + `.gemini/agents/*.md` | `gemini skills install https://github.com/dev-erebus/PR-Hunter.git --path skills/pr-hunter` |
 | **Claude Code** | `CLAUDE.md` + `.claude/agents/*.md` + `.claude-plugin/` | `/plugin marketplace add dev-erebus/PR-Hunter` |
 | **Codex CLI** | `CODEX.md` + `.codex/agents/*.toml` | Copy `.codex/`, `CODEX.md`, `AGENTS.md` |
 | **VS Code / GitHub Copilot** | `.github/copilot-instructions.md` + `.github/agents/pr-hunter.agent.md` | Copy `.github/copilot-instructions.md` + `.github/agents/` |
 | **Cursor** | `.cursor/rules/pr-hunter.mdc` | `curl` rule into `.cursor/rules/` |
-| **OpenCode / Windsurf / Cline / Drop-In** | `AGENTS.md` | `curl -fsSLO` `AGENTS.md` into repo root |
+| **OpenCode / Windsurf / Cline / Drop-In** | `AGENTS.md` | `curl -fsSLO` / `Invoke-WebRequest` `AGENTS.md` into repo root |
 
 <details>
 <summary>Universal — Skills CLI (Claude Code, Gemini CLI, Antigravity, Codex CLI, Cursor, Copilot, Windsurf, OpenCode, Cline)</summary>
@@ -172,8 +177,14 @@ mkdir -p .cursor/rules && curl -fsSL https://raw.githubusercontent.com/dev-erebu
 <details>
 <summary>Per-Project Drop-In (OpenCode / Raw AGENTS.md)</summary>
 
+**macOS / Linux / WSL / Git Bash:**
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/dev-erebus/PR-Hunter/main/AGENTS.md
+```
+
+**Windows PowerShell:**
+```powershell
+Invoke-WebRequest -Uri https://raw.githubusercontent.com/dev-erebus/PR-Hunter/main/AGENTS.md -OutFile AGENTS.md
 ```
 
 </details>
